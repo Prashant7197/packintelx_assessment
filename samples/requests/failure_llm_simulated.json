@@ -1,0 +1,13 @@
+{
+  "company": {
+    "name": "SimulateLLMFailure Inc",
+    "website": "https://www.notion.com",
+    "description": "Triggers an HTTP 503 from the local mock LLM to exercise the LLM-failure path."
+  },
+  "competitors": [
+    { "name": "Coda", "website": "https://coda.io" },
+    { "name": "Confluence", "website": "https://www.atlassian.com/software/confluence" }
+  ],
+  "priorities": ["pricing"],
+  "recipient_email": "manager.a@example.com"
+}

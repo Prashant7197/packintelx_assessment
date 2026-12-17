@@ -1,0 +1,13 @@
+{
+  "company": {
+    "name": "Ghost Company",
+    "website": "https://packintel-nonexistent-company-a.invalid",
+    "description": "All three websites are unresolvable, so research collects no evidence."
+  },
+  "competitors": [
+    { "name": "Ghost Rival One", "website": "https://packintel-nonexistent-rival-1.invalid" },
+    { "name": "Ghost Rival Two", "website": "https://packintel-nonexistent-rival-2.invalid" }
+  ],
+  "priorities": [],
+  "recipient_email": "manager.a@example.com"
+}

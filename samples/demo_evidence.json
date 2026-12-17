@@ -1,0 +1,170 @@
+{
+  "customers": {
+    "A": {
+      "customer": "demo.customer.a@example.com",
+      "analysis_id": "c917d2d2-59fd-4c76-b08f-e96893467a28",
+      "transitions": "QUEUED -> RUNNING -> COMPLETED",
+      "connected_gmail": "customer.a.sender@gmail.com",
+      "delivery": {
+        "id": "c9a67b65-c86f-497d-a296-aaa430b72ccf",
+        "analysis_id": "c917d2d2-59fd-4c76-b08f-e96893467a28",
+        "provider": "GMAIL",
+        "status": "SENT",
+        "sender_email": "customer.a.sender@gmail.com",
+        "recipient_email": "manager.a@example.com",
+        "subject": "Competitive analysis: Notion vs Coda and Confluence",
+        "provider_message_id": "f6cec3603eca3d16",
+        "error": null,
+        "created_at": "2026-12-17T14:39:59.733112Z",
+        "sending_started_at": "2026-12-17T14:39:59.759580Z",
+        "sent_at": "2026-12-17T14:39:59.805646Z",
+        "failed_at": null
+      },
+      "provider_message": {
+        "id": "f6cec3603eca3d16",
+        "threadId": "f6cec3603eca3d16",
+        "authenticated_sender": "customer.a.sender@gmail.com",
+        "from_header": "customer.a.sender@gmail.com",
+        "to": "manager.a@example.com",
+        "subject": "Competitive analysis: Notion vs Coda and Confluence",
+        "analysis_id": "c917d2d2-59fd-4c76-b08f-e96893467a28",
+        "delivery_id": "c9a67b65-c86f-497d-a296-aaa430b72ccf",
+        "attachments": [
+          "competitive-analysis-notion.md",
+          "competitive-analysis-notion.json"
+        ],
+        "size_bytes": 212900,
+        "received_at": 1797518399.8041668
+      },
+      "sources": 18,
+      "llm": "mock-llm/mock-gemini-1.0"
+    },
+    "B": {
+      "customer": "demo.customer.b@example.com",
+      "analysis_id": "5d201cd9-8fc1-4135-ac9a-c10bbfc2ed99",
+      "transitions": "QUEUED -> RUNNING -> COMPLETED",
+      "connected_gmail": "customer.b.sender@gmail.com",
+      "delivery": {
+        "id": "58e3a31c-4197-4c3a-8b2a-8598a34431f1",
+        "analysis_id": "5d201cd9-8fc1-4135-ac9a-c10bbfc2ed99",
+        "provider": "GMAIL",
+        "status": "SENT",
+        "sender_email": "customer.b.sender@gmail.com",
+        "recipient_email": "manager.b@example.com",
+        "subject": "Competitive analysis: Linear vs Jira and Asana",
+        "provider_message_id": "db7fa5b90fe9f517",
+        "error": null,
+        "created_at": "2026-12-17T14:40:27.199153Z",
+        "sending_started_at": "2026-12-17T14:40:27.225852Z",
+        "sent_at": "2026-12-17T14:40:27.254928Z",
+        "failed_at": null
+      },
+      "provider_message": {
+        "id": "db7fa5b90fe9f517",
+        "threadId": "db7fa5b90fe9f517",
+        "authenticated_sender": "customer.b.sender@gmail.com",
+        "from_header": "customer.b.sender@gmail.com",
+        "to": "manager.b@example.com",
+        "subject": "Competitive analysis: Linear vs Jira and Asana",
+        "analysis_id": "5d201cd9-8fc1-4135-ac9a-c10bbfc2ed99",
+        "delivery_id": "58e3a31c-4197-4c3a-8b2a-8598a34431f1",
+        "attachments": [
+          "competitive-analysis-linear.md",
+          "competitive-analysis-linear.json"
+        ],
+        "size_bytes": 240089,
+        "received_at": 1797518427.2533588
+      },
+      "sources": 18,
+      "llm": "mock-llm/mock-gemini-1.0"
+    }
+  },
+  "failures": {
+    "invalid_request": "validation_error",
+    "cross_customer": "404 analysis_not_found",
+    "rejected_recipient": {
+      "id": "e71aad89-e7fe-4853-8170-b144e871c436",
+      "analysis_id": "c917d2d2-59fd-4c76-b08f-e96893467a28",
+      "provider": "GMAIL",
+      "status": "FAILED",
+      "sender_email": "customer.a.sender@gmail.com",
+      "recipient_email": "someone@reject.example",
+      "subject": "Competitive analysis: Notion vs Coda and Confluence",
+      "provider_message_id": null,
+      "error": {
+        "code": "gmail_rejected",
+        "message": "Gmail rejected the message: Invalid To header"
+      },
+      "created_at": "2026-12-17T14:40:27.377918Z",
+      "sending_started_at": "2026-12-17T14:40:27.402047Z",
+      "sent_at": null,
+      "failed_at": "2026-12-17T14:40:27.427169Z"
+    },
+    "revoked_authorization": {
+      "delivery": {
+        "id": "e808233a-352b-4e36-aa91-9fd293e61b5f",
+        "analysis_id": "c917d2d2-59fd-4c76-b08f-e96893467a28",
+        "provider": "GMAIL",
+        "status": "FAILED",
+        "sender_email": "customer.a.sender@gmail.com",
+        "recipient_email": "manager.a@example.com",
+        "subject": "Competitive analysis: Notion vs Coda and Confluence",
+        "provider_message_id": null,
+        "error": {
+          "code": "gmail_auth_revoked",
+          "message": "The Gmail authorization has expired or was revoked. Please reconnect Gmail."
+        },
+        "created_at": "2026-12-17T14:40:27.570753Z",
+        "sending_started_at": "2026-12-17T14:40:27.578427Z",
+        "sent_at": null,
+        "failed_at": "2026-12-17T14:40:27.607739Z"
+      },
+      "connection_status": "ERROR",
+      "last_error_code": "gmail_auth_revoked"
+    },
+    "LLM failure (n8n)": {
+      "transitions": "QUEUED -> RUNNING -> FAILED",
+      "error": {
+        "code": "llm_unavailable",
+        "message": "The LLM provider request failed: 503 - \"{\\\"detail\\\":\\\"Simulated LLM outage (mock)\\\"}\""
+      }
+    },
+    "Research failure (n8n)": {
+      "transitions": "QUEUED -> RUNNING -> FAILED",
+      "error": {
+        "code": "research_failed",
+        "message": "No public information could be collected for any of the companies (sites unreachable, blocked by robots.txt or access-restricted)."
+      }
+    },
+    "delivery_history_A": [
+      {
+        "status": "SENT",
+        "sender_email": "customer.a.sender@gmail.com",
+        "recipient_email": "manager.a@example.com",
+        "provider_message_id": "836764588887b957",
+        "error": null
+      },
+      {
+        "status": "FAILED",
+        "sender_email": "customer.a.sender@gmail.com",
+        "recipient_email": "manager.a@example.com",
+        "provider_message_id": null,
+        "error": "gmail_auth_revoked"
+      },
+      {
+        "status": "FAILED",
+        "sender_email": "customer.a.sender@gmail.com",
+        "recipient_email": "someone@reject.example",
+        "provider_message_id": null,
+        "error": "gmail_rejected"
+      },
+      {
+        "status": "SENT",
+        "sender_email": "customer.a.sender@gmail.com",
+        "recipient_email": "manager.a@example.com",
+        "provider_message_id": "f6cec3603eca3d16",
+        "error": null
+      }
+    ]
+  }
+}

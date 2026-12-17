@@ -1,0 +1,13 @@
+{
+  "company": {
+    "name": "Notion",
+    "website": "https://www.notion.com",
+    "description": "Connected workspace for docs, wikis, projects and AI."
+  },
+  "competitors": [
+    { "name": "Coda", "website": "https://coda.io" },
+    { "name": "Confluence", "website": "https://www.atlassian.com/software/confluence" }
+  ],
+  "priorities": ["pricing", "features", "positioning", "target_customers"],
+  "recipient_email": "manager.a@example.com"
+}

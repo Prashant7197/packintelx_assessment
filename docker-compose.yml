@@ -1,0 +1,110 @@
+name: packintel
+
+x-n8n-env: &n8n-env
+  N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?set N8N_ENCRYPTION_KEY in .env}
+  GENERIC_TIMEZONE: UTC
+  TZ: UTC
+  N8N_DIAGNOSTICS_ENABLED: "false"
+  N8N_PERSONALIZATION_ENABLED: "false"
+  N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+  N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+  # The workflow's Code nodes read these at runtime ($env) and need Node's crypto module.
+  # Only the variables listed here are visible to n8n: no database or JWT secrets.
+  N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+  NODE_FUNCTION_ALLOW_BUILTIN: crypto,url
+  PACKINTEL_WORKFLOW_SECRET: ${PACKINTEL_WORKFLOW_SECRET:?set PACKINTEL_WORKFLOW_SECRET in .env}
+  PACKINTEL_CALLBACK_URL: ${PACKINTEL_CALLBACK_URL:-http://api:8000/api/v1/workflows/n8n/callback}
+  GEMINI_API_BASE_URL: ${GEMINI_API_BASE_URL:-https://generativelanguage.googleapis.com}
+  GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  TAVILY_API_KEY: ${TAVILY_API_KEY:-}
+  RESEARCH_MAX_PAGES_PER_COMPANY: ${RESEARCH_MAX_PAGES_PER_COMPANY:-6}
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5434}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    image: packintel-api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      N8N_WEBHOOK_URL: http://n8n:5678/webhook/competitive-analysis
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # One-shot: (re)imports the exported workflow JSON and publishes (activates) it before n8n starts.
+  n8n-import:
+    image: n8nio/n8n:3.6.6
+    environment: *n8n-env
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        n8n import:workflow --input=/workflows/competitive_analysis.json &&
+        n8n publish:workflow --id=pkiCompAnalysis1
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
+
+  n8n:
+    image: n8nio/n8n:3.6.6
+    restart: unless-stopped
+    environment:
+      <<: *n8n-env
+      WEBHOOK_URL: http://localhost:5678/
+    ports:
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      n8n-import:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5678/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  # Local stand-in for the Gemini API (used while GEMINI_API_BASE_URL points at it).
+  mock-llm:
+    build: ./tools/mock_llm
+    image: packintel-mock-llm
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8090:8080"
+
+  # Local stand-in for Google OAuth + Gmail API (used while GOOGLE_* URLs in .env point at it).
+  # The browser reaches it on localhost:8091; the api container on http://mock-google:8080.
+  mock-google:
+    build: ./tools/mock_google
+    image: packintel-mock-google
+    restart: unless-stopped
+    environment:
+      MOCK_GOOGLE_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-mock-client-id.apps.googleusercontent.com}
+      MOCK_GOOGLE_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:-mock-client-secret}
+      MOCK_GOOGLE_REDIRECT_URIS: ${GOOGLE_OAUTH_REDIRECT_URI:-http://localhost:8000/api/v1/email-connections/gmail/callback}
+    ports:
+      - "127.0.0.1:8091:8080"
+
+volumes:
+  pgdata:
+  n8n_data:

@@ -1,0 +1,13 @@
+{
+  "company": {
+    "name": "Linear",
+    "website": "https://linear.app",
+    "description": "Issue tracking and product development tool for software teams."
+  },
+  "competitors": [
+    { "name": "Jira", "website": "https://www.atlassian.com/software/jira" },
+    { "name": "Asana", "website": "https://asana.com" }
+  ],
+  "priorities": ["features", "pricing", "marketing"],
+  "recipient_email": "manager.b@example.com"
+}

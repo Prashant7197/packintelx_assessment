@@ -1,0 +1,18 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.db
+*.sqlite3
+.idea/
+.vscode/
+
+# Local-only API testing notes (may contain personal test addresses)
+API_TESTING_GUIDE.md
+report_a.html
